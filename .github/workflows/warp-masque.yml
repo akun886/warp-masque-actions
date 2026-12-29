@@ -24,8 +24,9 @@ jobs:
       - name: 下载 usque
         run: |
           set -euo pipefail
-          VER=$(curl -sL https://api.github.com/repos/Diniboy1123/usque/releases/latest \
-                | jq -r '.tag_name' | sed 's/^v//')
+          VER=$(curl -sL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/Diniboy1123/usque/releases/latest \
+                | jq -r '.tag_name // empty' | sed 's/^v//')
+          if [ -z "$VER" ] || [ "$VER" = "null" ]; then VER=5.0.0; fi
           echo "usque 版本 $VER"
           curl -sL -o usque.zip \
             "https://github.com/Diniboy1123/usque/releases/download/v${VER}/usque_${VER}_linux_amd64.zip"
@@ -54,7 +55,7 @@ jobs:
       - name: 校验配置可加载
         run: |
           set -euo pipefail
-          URL=$(curl -sL https://api.github.com/repos/MetaCubeX/mihomo/releases \
+          URL=$(curl -sL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/MetaCubeX/mihomo/releases \
                 | grep -o 'https://[^"]*mihomo-linux-amd64-alpha[^"]*\.gz' | head -1)
           curl -sL -o mihomo.gz "$URL"
           gunzip -f mihomo.gz
